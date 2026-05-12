@@ -1,0 +1,522 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Apple SD Gothic Neo',sans-serif;background:#0F172A;color:#F1F5F9;min-height:100vh}
+:root{--orange:#F97316;--blue:#3B82F6;--green:#10B981;--purple:#A855F7;--dark:#0F172A;--card:#1E293B;--border:#334155;--muted:#64748B;--text2:#94A3B8}
+input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:#334155;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--orange);cursor:pointer;border:2px solid #0F172A}
+textarea,input[type=text],input[type=date]{background:#0F172A;color:#F1F5F9;border:1px solid #334155;border-radius:8px;padding:10px 12px;font-size:13px;width:100%;font-family:inherit}
+textarea:focus,input:focus{outline:none;border-color:var(--orange)}
+button{cursor:pointer;font-family:inherit;transition:opacity 0.15s}
+button:active{opacity:0.8}
+.card{background:#1E293B;border-radius:12px;padding:14px 16px;margin-bottom:10px;border:1px solid #334155}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700}
+::-webkit-scrollbar{display:none}
+</style>
+</head>
+<body>
+<div id="app" style="max-width:430px;margin:0 auto;padding-bottom:70px"></div>
+
+<script>
+const CATS=[
+  {id:'mgmt',name:'안전경영분야',short:'안전경영',sys:'Passive',max:200,color:'#3B82F6',
+   subs:[
+    {id:'m1',name:'경영자의 공간안전 경영방침 및 의지',max:30,items:[
+      {id:'m1a',name:'(1) 경영자의 공간안전 경영방침',max:15},
+      {id:'m1b',name:'(2) 공간안전의지를 경영의 주요정책으로 반영',max:15}]},
+    {id:'m2',name:'공간안전투자 및 지원',max:30,items:[
+      {id:'m2a',name:'(1) 공간안전 투자계획',max:10},
+      {id:'m2b',name:'(2) 공간안전 투자 실적',max:15},
+      {id:'m2c',name:'(3) 공간안전 관련 인센티브제 운영',max:5}]},
+    {id:'m3',name:'공간안전 교육훈련 계획 및 실적',max:30,items:[
+      {id:'m3a',name:'(1) 공간안전교육 및 훈련계획의 전문성',max:15},
+      {id:'m3b',name:'(2) 공간안전 교육훈련 실적 및 개선조치',max:15}]},
+    {id:'m4',name:'공간안전 위험요인 평가 및 조치',max:20,items:[
+      {id:'m4a',name:'(1) 유해·위험요인 평가체계 운영 및 문서화',max:5},
+      {id:'m4b',name:'(2) 유해·위험요인 평가 및 개선조치 실적',max:15}]},
+    {id:'m5',name:'공간안전예방활동',max:20,items:[
+      {id:'m5a',name:'(1) 공간안전예방활동에 대한 정기평가 및 문서화',max:10},
+      {id:'m5b',name:'(2) 공간안전에 관한 제안 활동',max:10}]},
+    {id:'m6',name:'비상사태대응 관리',max:20,items:[
+      {id:'m6a',name:'(1) 비상사태에 대한 조치계획수립 및 문서화',max:5},
+      {id:'m6b',name:'(2) 비상사태대응을 위한 조직 및 임무',max:5},
+      {id:'m6c',name:'(3) 비상사태대응·준비현황',max:10}]},
+    {id:'m7',name:'공간안전 환경유지 관리',max:20,items:[
+      {id:'m7a',name:'(1) 사업장의 공간안전 홍보활동(게시판 등)',max:5},
+      {id:'m7b',name:'(2) 사업장의 청결유지 및 정리정돈',max:10},
+      {id:'m7c',name:'(3) 안전통로구획 및 비상집결지 등의 운영',max:5}]},
+    {id:'m8',name:'협력업체 등의 공간안전관리',max:30,items:[
+      {id:'m8a',name:'(1) 협력업체 공간안전관리 체계구성 및 문서화',max:15},
+      {id:'m8b',name:'(2) 협력업체 공간안전관련 교육훈련 계획 및 실적',max:10},
+      {id:'m8c',name:'(3) 협력업체와의 공간안전예방 자료공유 및 지원',max:5}]}
+  ]},
+  {id:'struct',name:'건축구조분야',short:'건축구조',sys:'Passive',max:200,color:'#10B981',
+   subs:[
+    {id:'s1',name:'주요구조부 성능',max:30,items:[
+      {id:'s1a',name:'(1) 내화성능 적합성',max:15},
+      {id:'s1b',name:'(2) 주요구조부 유지상태 (기둥·바닥·보·내력벽)',max:15}]},
+    {id:'s2',name:'내·외장재 불연화',max:40,items:[
+      {id:'s2a',name:'(1) 내·외장재 불연화 상태',max:15},
+      {id:'s2b',name:'(2) 마감재 화재성능 기준 적합성',max:15},
+      {id:'s2c',name:'(3) 방염물품의 성능',max:10}]},
+    {id:'s3',name:'발화·연소확대 방지',max:40,items:[
+      {id:'s3a',name:'(1) 발화·연소확대 가능성 평가',max:20},
+      {id:'s3b',name:'(2) 위험물 보관·취급 적정성',max:20}]},
+    {id:'s4',name:'방화구획 및 관통부',max:60,items:[
+      {id:'s4a',name:'(1) 방화구획 설치 적정성',max:20},
+      {id:'s4b',name:'(2) 관통부 내화충진 적정성',max:20},
+      {id:'s4c',name:'(3) 방화문 유지관리 상태',max:20}]},
+    {id:'s5',name:'구조 및 소화활동 성능',max:30,items:[
+      {id:'s5a',name:'(1) 소방차 진입로 확보 상태',max:10},
+      {id:'s5b',name:'(2) 진압활동 및 인명구조 진입의 용이성',max:10},
+      {id:'s5c',name:'(3) 옥상 헬기장 및 외부 진입 시설',max:10}]}
+  ]},
+  {id:'fire',name:'소방안전분야',short:'소방안전',sys:'Active',max:350,color:'#F97316',
+   subs:[
+    {id:'f1',name:'소방안전관리',max:30,items:[
+      {id:'f1a',name:'(1) 소방설비의 이해도',max:15},
+      {id:'f1b',name:'(2) 소방계획서 및 소방훈련 실적',max:15}]},
+    {id:'f2',name:'소화기구',max:20,items:[
+      {id:'f2a',name:'(1) 소화기 설치 및 유지관리',max:10},
+      {id:'f2b',name:'(2) 위치표지설치 및 유지관리실태',max:10}]},
+    {id:'f3',name:'옥내·외 소화전설비',max:30,items:[
+      {id:'f3a',name:'(1) 소화전 설치 및 성능',max:15},
+      {id:'f3b',name:'(2) 소화전함 및 송수구 상태',max:15}]},
+    {id:'f4',name:'스프링클러설비',max:50,items:[
+      {id:'f4a',name:'(1) 스프링클러 설치 적합성',max:25},
+      {id:'f4b',name:'(2) 스프링클러 유지관리 상태',max:25}]},
+    {id:'f5',name:'자동화재탐지설비',max:50,items:[
+      {id:'f5a',name:'(1) 감지기 설치 적합성',max:25},
+      {id:'f5b',name:'(2) 수신기 및 중계기 상태',max:25}]},
+    {id:'f6',name:'비상경보 및 방송설비',max:30,items:[
+      {id:'f6a',name:'(1) 비상경보설비 상태',max:15},
+      {id:'f6b',name:'(2) 비상방송설비 상태',max:15}]},
+    {id:'f7',name:'피난설비',max:50,items:[
+      {id:'f7a',name:'(1) 피난유도등 설치 및 상태',max:20},
+      {id:'f7b',name:'(2) 피난기구 설치 및 상태',max:15},
+      {id:'f7c',name:'(3) 비상조명등 설치 및 상태',max:15}]},
+    {id:'f8',name:'제연설비',max:40,items:[
+      {id:'f8a',name:'(1) 제연설비 설치 및 성능',max:20},
+      {id:'f8b',name:'(2) 배연설비 적정성',max:20}]},
+    {id:'f9',name:'소방전기설비',max:50,items:[
+      {id:'f9a',name:'(1) 비상전원 설비 상태',max:25},
+      {id:'f9b',name:'(2) 소방전기 배선 및 배관 상태',max:25}]}
+  ]},
+  {id:'elec',name:'전기·가스분야',short:'전기·가스',sys:'Active',max:250,color:'#A855F7',
+   subs:[
+    {id:'e1',name:'전기안전관리',max:80,items:[
+      {id:'e1a',name:'(1) 전기설비 점검·유지관리',max:30},
+      {id:'e1b',name:'(2) 배전반 및 분전반 상태',max:25},
+      {id:'e1c',name:'(3) 전기배선 및 배관 상태',max:25}]},
+    {id:'e2',name:'가스안전관리',max:80,items:[
+      {id:'e2a',name:'(1) 가스설비 설치 적합성',max:40},
+      {id:'e2b',name:'(2) 가스 배관 및 밸브 상태',max:40}]},
+    {id:'e3',name:'위험물·화학물질 관리',max:50,items:[
+      {id:'e3a',name:'(1) 위험물 저장·취급 적합성',max:25},
+      {id:'e3b',name:'(2) 화학물질 관리 적합성',max:25}]},
+    {id:'e4',name:'에너지관리',max:40,items:[
+      {id:'e4a',name:'(1) 에너지 절약 설비 설치 상태',max:20},
+      {id:'e4b',name:'(2) 에너지 사용량 관리 및 절감 실적',max:20}]}
+  ]}
+];
+
+const GRADES={900:['S','최우수','#EF4444'],800:['A','우수','#F97316'],700:['B','양호','#EAB308'],600:['C','보통','#22C55E']};
+function getGrade(s){for(const[t,g] of Object.entries(GRADES).reverse())if(s>=+t)return g;return['N','인증불가','#6B7280']}
+
+const state={
+  screen:'info',catIdx:0,openSubs:{},openItems:{},
+  site:{name:'',addr:'',evaluator:'',date:new Date().toISOString().slice(0,10),use:'',area:'',floors:''},
+  data:{},photoTarget:null,voiceTarget:null,listening:false,recognition:null
+};
+
+function catScore(i){
+  let s=0;CATS[i].subs.forEach(sub=>sub.items.forEach(it=>s+=(state.data[it.id]?.score||0)));return s;
+}
+function totalScore(){return CATS.reduce((_,c,i)=>_+catScore(i),0)}
+function allItems(){return CATS.flatMap(c=>c.subs.flatMap(s=>s.items))}
+function filledCount(){return allItems().filter(it=>(state.data[it.id]?.score||0)>0).length}
+function progress(){return Math.round(filledCount()/allItems().length*100)}
+
+function pbar(pct,color,h=5){
+  return `<div style="background:#334155;border-radius:999px;height:${h}px;overflow:hidden"><div style="width:${Math.min(100,pct)}%;height:100%;background:${color};border-radius:999px;transition:width 0.3s"></div></div>`
+}
+
+function render(){
+  const s=totalScore(),g=getGrade(s),prog=progress();
+  const header=`<div style="background:#0F172A;border-bottom:1px solid #1E293B;padding:12px 16px 10px;position:sticky;top:0;z-index:100">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><div style="font-size:10px;color:#F97316;font-weight:700">공간안전인증 평가 시스템</div>
+      <div style="font-size:13px;font-weight:700;color:#F1F5F9;margin-top:1px">${state.site.name||'현장 미지정'}</div></div>
+      <div style="text-align:right"><div style="font-size:20px;font-weight:900;color:${g[2]}">${s}</div><div style="font-size:10px;color:#64748B">/ 1000점</div></div>
+    </div>
+    <div style="margin-top:8px">${pbar(prog,'#F97316')}
+    <div style="display:flex;justify-content:space-between;margin-top:3px">
+      <span style="font-size:10px;color:#64748B">진행률 ${prog}%</span>
+      <span style="font-size:10px;color:${g[2]};font-weight:700">등급: ${g[0]} (${g[1]})</span>
+    </div></div></div>`;
+
+  let content='';
+  if(state.screen==='info') content=renderInfo();
+  else if(state.screen==='eval') content=renderEval();
+  else if(state.screen==='result') content=renderResult();
+  else if(state.screen==='report') content=renderReport();
+
+  const nav=['현장정보','평가입력','평가결과','보고서'].map((lb,i)=>{
+    const sc=['info','eval','result','report'][i];
+    const icons=['📋','✏️','📊','📄'];
+    const a=state.screen===sc;
+    return `<button onclick="nav('${sc}')" style="flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 0 10px;background:none;border:none;color:${a?'#F97316':'#64748B'};font-size:10px;font-weight:${a?700:400};gap:2px">
+      <span style="font-size:18px">${icons[i]}</span>${lb}</button>`;
+  }).join('');
+
+  document.getElementById('app').innerHTML=header+`<div style="padding-bottom:4px">`+content+`</div>`+
+    `<nav style="position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#1E293B;border-top:1px solid #334155;display:flex;z-index:200">${nav}</nav>`;
+
+  attachEvents();
+}
+
+function renderInfo(){
+  const fields=[['name','건축물(사업장)명 *'],['addr','소재지 주소 *'],['evaluator','평가위원 성명 *'],['date','평가 일자 *'],['use','건물 주용도'],['area','연면적 (㎡)'],['floors','층수 (지하/지상)']];
+  const fhtml=fields.map(([k,lb])=>`<div style="margin-bottom:11px"><label style="font-size:11px;color:#94A3B8;display:block;margin-bottom:3px">${lb}</label>
+    <input type="${k==='date'?'date':'text'}" value="${state.site[k]||''}" data-sitekey="${k}" placeholder="${lb.replace(' *','')}" style="background:#0F172A;color:#F1F5F9;border:1px solid #334155;border-radius:8px;padding:9px 12px;font-size:13px;width:100%"></div>`).join('');
+
+  const catCards=CATS.map(c=>`<div style="background:#1E293B;border-radius:8px;padding:10px 12px">
+    <div style="font-size:9px;color:#64748B">${c.sys}</div>
+    <div style="font-size:12px;font-weight:700;color:#F1F5F9">${c.short}</div>
+    <div style="font-size:18px;font-weight:800;color:${c.color};margin-top:3px">${c.max}<span style="font-size:10px;font-weight:400;color:#64748B">점</span></div>
+  </div>`).join('');
+
+  const gradeTbl=[['S','최우수','900점 이상','#EF4444'],['A','우수','800~899점','#F97316'],['B','양호','700~799점','#EAB308'],['C','보통','600~699점','#22C55E'],['N','인증불가','600점 미만','#6B7280']].map(([g,l,r,c])=>
+    `<div style="display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid #334155">
+      <div style="width:26px;height:26px;border-radius:6px;background:${c};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;flex-shrink:0">${g}</div>
+      <span style="font-size:12px;color:#F1F5F9;flex:1">${l}</span><span style="font-size:11px;color:#64748B">${r}</span></div>`).join('');
+
+  return `<div style="padding:14px 16px 80px">
+    <div class="card" style="border-left:3px solid #F97316"><div style="font-size:12px;color:#F97316;font-weight:700;margin-bottom:12px">🏢 평가 대상 건축물 정보</div>${fhtml}</div>
+    <div class="card" style="background:#0d1829;border:1px solid #F97316">
+      <div style="font-size:11px;color:#94A3B8;margin-bottom:10px">📊 평가 개요</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${catCards}</div>
+      <div style="border-top:1px solid #334155;margin-top:12px;padding-top:10px;display:flex;justify-content:space-between">
+        <span style="font-size:12px;color:#94A3B8">총 배점</span><span style="font-size:18px;font-weight:800;color:#F97316">1,000점</span></div></div>
+    <div class="card"><div style="font-size:11px;color:#94A3B8;margin-bottom:8px">🏆 인증 등급 기준</div>${gradeTbl}</div>
+    <button onclick="nav('eval')" style="background:#F97316;color:#fff;border:none;border-radius:10px;padding:14px;font-size:15px;font-weight:700;width:100%;margin-top:4px">평가 시작 →</button>
+  </div>`;
+}
+
+function renderEval(){
+  const cat=CATS[state.catIdx];
+  const cs=catScore(state.catIdx);
+  const cpct=Math.round(cs/cat.max*100);
+
+  const tabs=CATS.map((c,i)=>`<button onclick="setCat(${i})" style="flex-shrink:0;padding:6px 14px;border-radius:20px;border:none;background:${state.catIdx===i?c.color:'#1E293B'};color:${state.catIdx===i?'#fff':'#94A3B8'};font-size:11px;font-weight:${state.catIdx===i?700:400};cursor:pointer">${c.short}</button>`).join('');
+
+  const subsHtml=cat.subs.map(sub=>{
+    const ss=sub.items.reduce((a,it)=>a+(state.data[it.id]?.score||0),0);
+    const isOpen=state.openSubs[sub.id]!==false;
+    const spct=Math.round(ss/sub.max*100);
+
+    const itemsHtml=sub.items.map((item,idx)=>{
+      const d=state.data[item.id]||{};
+      const isItemOpen=state.openItems[item.id];
+      const scored=(d.score||0)>0;
+
+      let itemDetail='';
+      if(isItemOpen){
+        const qvals=[0,Math.floor(item.max*0.4),Math.floor(item.max*0.6),Math.floor(item.max*0.8),item.max];
+        const qbtns=qvals.map(v=>`<button onclick="setScore('${item.id}',${v})" style="padding:4px 9px;font-size:11px;border-radius:7px;border:1px solid ${(d.score||0)===v?cat.color:'#334155'};background:${(d.score||0)===v?cat.color:'#1E293B'};color:#F1F5F9">${v}</button>`).join('');
+        const photosHtml=(d.photos||[]).map((ph,pi)=>`<div style="position:relative;display:inline-block">
+          <img src="${ph.src}" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid #334155">
+          <div style="position:absolute;top:2px;right:2px;background:rgba(0,0,0,0.7);border-radius:8px;padding:1px 4px;font-size:9px;color:#94A3B8">${ph.time}</div>
+          <button onclick="removePhoto('${item.id}',${pi})" style="position:absolute;bottom:2px;right:2px;background:rgba(239,68,68,0.9);color:#fff;border:none;border-radius:8px;width:16px;height:16px;font-size:9px;display:flex;align-items:center;justify-content:center">✕</button></div>`).join('');
+
+        itemDetail=`<div style="padding:0 14px 13px;background:#0c1726">
+          <label style="font-size:11px;color:#94A3B8;display:block;margin-bottom:6px">취득 점수 (0 ~ ${item.max}점)</label>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:7px">
+            <input type="range" min="0" max="${item.max}" step="1" value="${d.score||0}" data-itemid="${item.id}" class="scorerange" style="flex:1;accent-color:${cat.color}">
+            <div style="min-width:48px;text-align:center;font-weight:800;font-size:19px;color:${cat.color};background:#1E293B;border-radius:7px;padding:3px 5px" id="sv_${item.id}">${d.score||0}</div>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px">${qbtns}</div>
+          <label style="font-size:11px;color:#94A3B8;display:block;margin-bottom:5px">현장 사진</label>
+          <button onclick="triggerPhoto('${item.id}')" style="background:#0F766E;color:#fff;border:none;border-radius:8px;padding:7px 13px;font-size:11px;font-weight:600;margin-bottom:7px">📷 사진 첨부</button>
+          ${(d.photos||[]).length>0?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${photosHtml}</div>`:''}
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <label style="font-size:11px;color:#94A3B8">지적 사항 / 메모</label>
+            <button onclick="startVoice('${item.id}')" style="background:${state.voiceTarget===item.id&&state.listening?'#EF4444':'#7C3AED'};color:#fff;border:none;border-radius:7px;padding:4px 10px;font-size:11px;font-weight:600">${state.voiceTarget===item.id&&state.listening?'🔴 중지':'🎤 음성'}</button>
+          </div>
+          <textarea data-noteid="${item.id}" style="background:#0F172A;color:#F1F5F9;border:1px solid #334155;border-radius:8px;padding:9px;font-size:12px;width:100%;min-height:65px;resize:vertical" placeholder="지적 사항, 개선 필요 사항 입력...">${d.notes||''}</textarea>
+        </div>`;
+      }
+
+      return `<div style="border-bottom:${idx<sub.items.length-1?'1px solid #1a2840':'none'}">
+        <button onclick="toggleItem('${item.id}')" style="width:100%;background:none;border:none;padding:10px 14px;display:flex;align-items:center;gap:9px;text-align:left">
+          <div style="width:20px;height:20px;border-radius:10px;flex-shrink:0;background:${scored?cat.color:'#334155'};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff">${scored?'✓':''}</div>
+          <div style="flex:1">
+            <div style="font-size:12px;color:#E2E8F0">${item.name}</div>
+            <div style="font-size:10px;color:#64748B;margin-top:1px">배점 ${item.max}점 · 취득 <span style="color:${scored?cat.color:'#64748B'};font-weight:700">${d.score||0}</span>점</div>
+          </div>
+          ${(d.photos||[]).length?`<span style="font-size:9px;color:#64748B;background:#1E293B;padding:2px 5px;border-radius:8px">📷${d.photos.length}</span>`:''}
+          ${d.notes?`<span style="font-size:11px;color:#64748B">📝</span>`:''}
+          <span style="color:#64748B;font-size:12px">${isItemOpen?'▲':'▼'}</span>
+        </button>
+        ${itemDetail}
+      </div>`;
+    }).join('');
+
+    return `<div style="margin:0 16px 8px">
+      <button onclick="toggleSub('${sub.id}')" style="width:100%;background:#1E293B;border:1px solid #334155;border-radius:${isOpen?'10px 10px 0 0':'10px'};padding:11px 14px;display:flex;align-items:center;justify-content:space-between;text-align:left">
+        <div style="flex:1"><div style="font-size:13px;font-weight:600;color:#F1F5F9">${sub.name}</div>
+        <div style="font-size:10px;color:#64748B;margin-top:2px">${ss} / ${sub.max}점</div></div>
+        <div style="display:flex;align-items:center;gap:7px">
+          <div style="padding:2px 7px;border-radius:10px;font-size:10px;font-weight:700;background:${spct>=90?'#0F3020':'#1a1a2e'};color:${spct>=90?'#22C55E':'#94A3B8'};border:1px solid ${spct>=90?'#22C55E':'#334155'}">${spct}%</div>
+          <span style="color:#64748B;font-size:14px">${isOpen?'▲':'▼'}</span></div>
+      </button>
+      ${isOpen?`<div style="background:#131f30;border:1px solid #334155;border-top:none;border-radius:0 0 10px 10px;overflow:hidden">${itemsHtml}</div>`:''}
+    </div>`;
+  }).join('');
+
+  return `<div style="padding:8px 0 80px">
+    <div style="display:flex;overflow-x:auto;padding:0 8px 8px;gap:6px">${tabs}</div>
+    <div class="card" style="margin:0 16px 10px;border-left:3px solid ${cat.color}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div><div style="font-size:11px;color:#64748B">${cat.sys} System</div>
+        <div style="font-size:14px;font-weight:700;color:#F1F5F9;margin-top:2px">${cat.name}</div></div>
+        <div style="text-align:right"><div style="font-size:22px;font-weight:900;color:${cat.color}">${cs}</div>
+        <div style="font-size:10px;color:#64748B">/ ${cat.max}점</div></div>
+      </div>
+      <div style="margin-top:9px">${pbar(cpct,cat.color,6)}<div style="font-size:10px;color:#64748B;margin-top:3px;text-align:right">${cpct}% 달성</div></div>
+    </div>
+    ${subsHtml}
+  </div>`;
+}
+
+function renderResult(){
+  const s=totalScore(),g=getGrade(s);
+  const cats=CATS.map((c,i)=>{const sc=catScore(i);return{...c,score:sc,pct:Math.round(sc/c.max*100)}});
+  const catCards=cats.map(c=>`<div class="card" style="margin-bottom:0;border-left:3px solid ${c.color}">
+    <div style="font-size:10px;color:#64748B">${c.name}</div>
+    <div style="font-size:20px;font-weight:800;color:${c.color};margin-top:3px">${c.score}</div>
+    <div style="font-size:10px;color:#64748B">/ ${c.max}점</div>
+    <div style="margin-top:7px">${pbar(c.pct,c.color,5)}<div style="font-size:9px;color:#64748B;margin-top:2px;text-align:right">${c.pct}%</div></div>
+  </div>`).join('');
+
+  // SVG 레이더 차트
+  const cx=150,cy=150,r=100,n=4;
+  const angles=cats.map((_,i)=>i*2*Math.PI/n-Math.PI/2);
+  const pt=(a,rad)=>[cx+rad*Math.cos(a),cy+rad*Math.sin(a)];
+  const rings=[.25,.5,.75,1];
+  const ringPolys=rings.map(f=>`<polygon points="${angles.map(a=>pt(a,r*f).join(',')).join(' ')}" fill="none" stroke="#334155" stroke-width="${f===1?1.5:.8}"/>`).join('');
+  const axes=angles.map((a,i)=>`<line x1="${cx}" y1="${cy}" x2="${pt(a,r)[0]}" y2="${pt(a,r)[1]}" stroke="#334155" stroke-width=".8"/>`).join('');
+  const dataPts=cats.map((c,i)=>pt(angles[i],c.pct/100*r));
+  const pathD=dataPts.map((p,i)=>`${i===0?'M':'L'}${p[0]} ${p[1]}`).join(' ')+'Z';
+  const dots=dataPts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#F97316"/>`).join('');
+  const lbls=cats.map((c,i)=>{const [px,py]=pt(angles[i],r+26);return`<text x="${px}" y="${py-5}" text-anchor="middle" fill="#94A3B8" font-size="10" font-family="sans-serif">${c.short}</text><text x="${px}" y="${py+8}" text-anchor="middle" fill="#F97316" font-size="11" font-weight="bold" font-family="sans-serif">${c.pct}%</text>`;}).join('');
+
+  // 막대 그래프 SVG
+  const bw=40,gap=20,bx=50,by=20,bh=130;
+  const barSvgW=bx*2+cats.length*(bw+gap)-gap;
+  const barBgs=cats.map((c,i)=>{const x=bx+i*(bw+gap);return`<rect x="${x}" y="${by}" width="${bw}" height="${bh}" fill="#1E293B" rx="4"/>`;}).join('');
+  const bars=cats.map((c,i)=>{const x=bx+i*(bw+gap);const bHeight=Math.round(c.pct/100*bh);const y=by+bh-bHeight;
+    return`<rect x="${x}" y="${y}" width="${bw}" height="${bHeight}" fill="${c.color}" rx="4"/><text x="${x+bw/2}" y="${by+bh+14}" text-anchor="middle" fill="#94A3B8" font-size="9" font-family="sans-serif">${c.short}</text><text x="${x+bw/2}" y="${y-5}" text-anchor="middle" fill="${c.color}" font-size="10" font-weight="bold" font-family="sans-serif">${c.score}</text>`;}).join('');
+
+  const miHtml=cats.filter(c=>c.pct<90).map(c=>`<div style="padding:7px 0;border-bottom:1px solid #1E293B">
+    <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+      <span style="font-size:11px;color:#F1F5F9">${c.name}</span>
+      <span style="font-size:11px;color:#EF4444;font-weight:700">-${c.max-c.score}점 부족</span>
+    </div>
+    ${pbar(c.pct,c.pct<60?'#EF4444':c.pct<75?'#F97316':'#EAB308',5)}
+    <div style="font-size:9px;color:#64748B;margin-top:2px">달성률 ${c.pct}% (목표 90% 이상)</div>
+  </div>`).join('');
+
+  return `<div style="padding:14px 16px 80px">
+    <div class="card" style="border:2px solid ${g[2]};text-align:center;padding:18px 16px">
+      <div style="font-size:11px;color:#94A3B8;margin-bottom:6px">종합 평가 결과</div>
+      <div style="display:flex;justify-content:center;align-items:center;gap:16px;margin-bottom:12px">
+        <div style="width:68px;height:68px;border-radius:34px;background:${g[2]};display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#fff">${g[0]}</div>
+        <div style="text-align:left">
+          <div style="font-size:26px;font-weight:900;color:#F1F5F9">${s} <span style="font-size:13px;color:#64748B">/ 1,000점</span></div>
+          <div style="font-size:14px;font-weight:700;color:${g[2]}">${g[1]}</div>
+        </div>
+      </div>
+      ${pbar((s/1000)*100,g[2],6)}
+      <div style="font-size:11px;color:#64748B;margin-top:4px">평가 완료: ${filledCount()} / ${allItems().length}개 항목 (${progress()}%)</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">${catCards}</div>
+    <div class="card">
+      <div style="font-size:12px;font-weight:600;color:#F1F5F9;margin-bottom:10px">📊 분야별 달성도 (거미줄 그래프)</div>
+      <svg width="300" height="300" viewBox="0 0 300 300" style="display:block;margin:0 auto" role="img" aria-label="공간안전인증 4대 분야 레이더 차트">
+        ${ringPolys}${axes}<path d="${pathD}" fill="rgba(249,115,22,0.2)" stroke="#F97316" stroke-width="2"/>
+        ${dots}${lbls}
+      </svg>
+    </div>
+    <div class="card">
+      <div style="font-size:12px;font-weight:600;color:#F1F5F9;margin-bottom:10px">📈 분야별 취득 점수</div>
+      <svg width="${barSvgW}" height="${by+bh+30}" viewBox="0 0 ${barSvgW} ${by+bh+30}" style="display:block;margin:0 auto;width:100%" role="img" aria-label="분야별 점수 막대 그래프">
+        ${barBgs}${bars}
+        <text x="${bx-5}" y="${by}" fill="#64748B" font-size="9" text-anchor="end" font-family="sans-serif">${Math.max(...cats.map(c=>c.max))}</text>
+        <text x="${bx-5}" y="${by+bh/2}" fill="#64748B" font-size="9" text-anchor="end" font-family="sans-serif">${Math.round(Math.max(...cats.map(c=>c.max))/2)}</text>
+        <text x="${bx-5}" y="${by+bh}" fill="#64748B" font-size="9" text-anchor="end" font-family="sans-serif">0</text>
+      </svg>
+    </div>
+    <div class="card">
+      <div style="font-size:12px;font-weight:600;color:#F1F5F9;margin-bottom:10px">⚠️ 미흡 분야 현황</div>
+      ${miHtml||'<div style="color:#22C55E;font-size:12px;text-align:center;padding:8px">✅ 모든 분야 90% 이상 달성!</div>'}
+    </div>
+  </div>`;
+}
+
+function renderReport(){
+  const s=totalScore(),g=getGrade(s),prog=progress();
+  const today=state.site.date||new Date().toISOString().slice(0,10);
+  const catRows=CATS.map((c,i)=>{const sc=catScore(i),pct=Math.round(sc/c.max*100);
+    return`<tr style="border-bottom:1px solid #1E293B">
+      <td style="padding:6px;color:#64748B;text-align:center;font-size:11px">${c.sys}</td>
+      <td style="padding:6px;color:#F1F5F9;font-weight:600;font-size:11px">${c.name}</td>
+      <td style="padding:6px;color:#94A3B8;text-align:center;font-size:11px">${c.max}</td>
+      <td style="padding:6px;color:${c.color};font-weight:700;text-align:center;font-size:12px">${sc}</td>
+      <td style="padding:6px;text-align:center;font-size:11px"><span style="color:${pct>=80?'#22C55E':pct>=60?'#F97316':'#EF4444'};font-weight:700">${pct}%</span></td>
+    </tr>`;}).join('');
+
+  const findings=[];
+  CATS.forEach(cat=>cat.subs.forEach(sub=>sub.items.forEach(item=>{
+    const d=state.data[item.id];
+    if(d?.notes)findings.push({catName:cat.short,itemName:item.name,notes:d.notes,photos:(d.photos||[]).length,score:d.score||0,max:item.max});
+  })));
+
+  const findingsHtml=findings.length===0?`<div style="color:#64748B;font-size:12px;text-align:center;padding:8px">입력된 지적 사항이 없습니다.</div>`:
+    findings.map(f=>`<div style="padding:9px 12px;background:#0d1829;border-radius:8px;margin-bottom:6px;border-left:3px solid #F97316">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <span style="font-size:10px;color:#F97316;font-weight:700">${f.catName}</span>
+        <span style="font-size:10px;color:${f.score<f.max*0.7?'#EF4444':'#94A3B8'}">${f.score}/${f.max}점${f.photos>0?` 📷${f.photos}`:''}</span>
+      </div>
+      <div style="font-size:11px;color:#E2E8F0;margin-bottom:3px">${f.itemName}</div>
+      <div style="font-size:12px;color:#94A3B8">${f.notes}</div>
+    </div>`).join('');
+
+  return `<div style="padding:14px 16px 80px">
+    <div class="card" style="border-top:4px solid #F97316;text-align:center;padding:18px 16px">
+      <div style="font-size:10px;color:#64748B;margin-bottom:4px">한국안전인증원</div>
+      <div style="font-size:17px;font-weight:800;color:#F1F5F9">공간안전인증 현장평가 보고서</div>
+      <div style="font-size:11px;color:#94A3B8;margin-top:5px">공간안전프로그램 (소방청 인가)</div>
+      <div style="border-top:1px solid #334155;margin-top:12px;padding-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left">
+        ${[['건축물명',state.site.name||'미입력'],['평가일자',today],['평가위원',state.site.evaluator||'미입력'],['소재지',state.site.addr||'미입력']].map(([k,v])=>`<div><div style="font-size:9px;color:#64748B">${k}</div><div style="font-size:11px;color:#F1F5F9;font-weight:600">${v}</div></div>`).join('')}
+      </div>
+    </div>
+    <div class="card" style="background:#0d1829">
+      <div style="font-size:12px;font-weight:700;color:#F97316;margin-bottom:10px">1. 종합 평가 결과</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#1E293B;border-radius:8px">
+        <div><div style="font-size:11px;color:#94A3B8">최종 취득 점수</div>
+        <div style="font-size:26px;font-weight:900;color:#F1F5F9">${s} <span style="font-size:13px;color:#64748B">/ 1,000점</span></div></div>
+        <div style="width:56px;height:56px;border-radius:28px;background:${g[2]};display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:#fff">${g[0]}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px">
+        ${[['달성률',`${Math.round(s/1000*100)}%`],['인증등급',g[1]],['평가항목',`${filledCount()}/${allItems().length}`]].map(([k,v])=>`<div style="background:#1E293B;border-radius:7px;padding:7px 9px;text-align:center"><div style="font-size:9px;color:#64748B">${k}</div><div style="font-size:13px;font-weight:700;color:#F97316">${v}</div></div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:12px;font-weight:700;color:#F97316;margin-bottom:10px">2. 분야별 평가 결과</div>
+      <table style="width:100%;border-collapse:collapse">
+        <thead><tr style="background:#0d1829">
+          ${['시스템','평가 분야','배점','취득','달성률'].map(h=>`<th style="padding:6px 5px;color:#94A3B8;font-size:10px;text-align:center;border-bottom:1px solid #334155;font-weight:600">${h}</th>`).join('')}
+        </tr></thead>
+        <tbody>${catRows}<tr style="background:#0d1829;border-top:2px solid #334155">
+          <td colspan="2" style="padding:7px 6px;color:#F97316;font-weight:800;text-align:center;font-size:11px">합계</td>
+          <td style="padding:7px 6px;color:#F1F5F9;font-weight:800;text-align:center;font-size:11px">1,000</td>
+          <td style="padding:7px 6px;color:#F97316;font-weight:800;text-align:center;font-size:12px">${s}</td>
+          <td style="padding:7px 6px;color:#F97316;font-weight:800;text-align:center;font-size:11px">${Math.round(s/1000*100)}%</td>
+        </tr></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div style="font-size:12px;font-weight:700;color:#F97316;margin-bottom:10px">3. 주요 지적 사항 요약</div>
+      ${findingsHtml}
+    </div>
+    <div class="card">
+      <div style="font-size:12px;font-weight:700;color:#F97316;margin-bottom:10px">4. 평가위원 서명</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        ${['평가위원','검토자'].map(r=>`<div style="padding:14px 12px;background:#0d1829;border-radius:8px;text-align:center">
+          <div style="font-size:11px;color:#94A3B8;margin-bottom:5px">${r}</div>
+          <div style="height:38px;border-bottom:1px solid #334155;margin-bottom:5px"></div>
+          <div style="font-size:10px;color:#64748B">(인)</div></div>`).join('')}
+      </div>
+      <div style="margin-top:10px;padding:8px 12px;background:#0d1829;border-radius:8px;text-align:center">
+        <div style="font-size:10px;color:#64748B">평가기관</div>
+        <div style="font-size:14px;font-weight:700;color:#F97316;margin-top:2px">한국안전인증원</div>
+        <div style="font-size:10px;color:#64748B">(Korea Safety Certification Institute)</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── 이벤트 핸들러 ──
+function attachEvents(){
+  document.querySelectorAll('[data-sitekey]').forEach(el=>{
+    el.addEventListener('input',()=>{state.site[el.dataset.sitekey]=el.value;});
+    el.addEventListener('blur',()=>render());
+  });
+  document.querySelectorAll('.scorerange').forEach(el=>{
+    el.addEventListener('input',()=>{
+      const id=el.dataset.itemid,v=parseInt(el.value);
+      state.data[id]={...(state.data[id]||{}),score:v};
+      const sv=document.getElementById('sv_'+id);
+      if(sv)sv.textContent=v;
+    });
+    el.addEventListener('change',()=>render());
+  });
+  document.querySelectorAll('[data-noteid]').forEach(el=>{
+    el.addEventListener('input',()=>{
+      const id=el.dataset.noteid;
+      state.data[id]={...(state.data[id]||{}),notes:el.value};
+    });
+  });
+}
+
+// ── 글로벌 함수 ──
+window.nav=sc=>{state.screen=sc;render()};
+window.setCat=i=>{state.catIdx=i;state.openSubs={};state.openItems={};render()};
+window.toggleSub=id=>{state.openSubs[id]=state.openSubs[id]===false?true:state.openSubs[id]===true?false:(state.openSubs[id]=false);render()};
+window.toggleItem=id=>{state.openItems[id]=!state.openItems[id];render()};
+window.setScore=(id,v)=>{state.data[id]={...(state.data[id]||{}),score:v};render()};
+window.removePhoto=(itemId,idx)=>{const d=state.data[itemId]||{};d.photos=(d.photos||[]).filter((_,i)=>i!==idx);state.data[itemId]=d;render()};
+
+window.triggerPhoto=itemId=>{
+  state.photoTarget=itemId;
+  const inp=document.createElement('input');
+  inp.type='file';inp.accept='image/*';inp.capture='environment';
+  inp.onchange=e=>{
+    const file=e.target.files[0];if(!file)return;
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      const d=state.data[itemId]||{};
+      d.photos=[...(d.photos||[]),{src:ev.target.result,name:file.name,time:new Date().toLocaleTimeString()}];
+      state.data[itemId]=d;render();
+    };
+    reader.readAsDataURL(file);
+  };
+  inp.click();
+};
+
+window.startVoice=itemId=>{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert('이 브라우저는 음성 인식을 지원하지 않습니다. 텍스트로 직접 입력해주세요.');return;}
+  if(state.listening&&state.voiceTarget===itemId){state.recognition?.stop();return;}
+  state.voiceTarget=itemId;state.listening=true;
+  const rec=new SR();rec.lang='ko-KR';rec.continuous=false;rec.interimResults=false;
+  rec.onresult=ev=>{
+    const t=ev.results[0][0].transcript;
+    const d=state.data[itemId]||{};d.notes=(d.notes||'')+t+' ';
+    state.data[itemId]=d;
+  };
+  rec.onend=()=>{state.listening=false;state.voiceTarget=null;render()};
+  rec.onerror=()=>{state.listening=false;state.voiceTarget=null;render()};
+  state.recognition=rec;rec.start();render();
+};
+
+render();
+</script>
+</body>
+</html>
